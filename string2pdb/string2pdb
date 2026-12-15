@@ -269,6 +269,9 @@ def make_target_interactor_sequence_files(dataframe_out):
 
         target_sequence = ''
 
+        if result.get('results') is None:
+            raise RuntimeError(f"No UniRef results found for target {target}.")
+
         #CHOSE RIGHT RESULT : Homo sapiens (Human) in organism name and target in id
         for res in result['results']:
             if target in res['id'] and res['representativeMember']['organismName'] == 'Homo sapiens (Human)':
@@ -278,6 +281,9 @@ def make_target_interactor_sequence_files(dataframe_out):
                 # print(f"result discarded cause {target} not in {res['id']} \n\t "
                 #       f"or \n\t {res['representativeMember']['organismName']} is not Homo sapiens (Human)")
                 pass
+
+        if not target_sequence:
+            raise RuntimeError(f"No matching human UniRef sequence found for target {target}.")
 
         # fix for uniprot genes of type U2AF1L5 {ECO:0000312|HGNC:HGNC:51830} -> error creating folder
         # covering no space case U2AF1L5{ECO:0000312|HGNC:HGNC:51830} and space case U2AF1L5 {ECO:0000312|HGNC:HGNC:51830}
@@ -312,6 +318,11 @@ def make_target_interactor_sequence_files(dataframe_out):
             else:
                 print('***INTERACTOR {} of target {} returned NO results, skipping folder/sequence creation'.format(
                     interactor_id, target))
+                continue
+
+            if not interactor_sequence:
+                print(f"No matching human UniRef sequence found for interactor {interactor_id} of target {target}; skipping.",
+                      flush=True)
                 continue
 
             if ' ' in interactor_gene:
